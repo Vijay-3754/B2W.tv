@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>b2w.tv - Video Recommendation Engine</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.5), 0 0 20px rgba(255, 107, 107, 0.3);
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 1;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.4);
+            font-weight: 500;
+        }
+
+        .search-section {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 3px rgba(255, 107, 107, 0.1);
+            margin-bottom: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #1a1a2e;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .search-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 50%, #c44569 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 10px;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.6);
+            background: linear-gradient(135deg, #ff5252 0%, #e91e63 50%, #c2185b 100%);
+        }
+
+        .search-btn:active {
+            transform: translateY(0);
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .results-header {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3), 0 0 0 2px rgba(255, 107, 107, 0.1);
+            border: 2px solid rgba(255, 107, 107, 0.2);
+        }
+
+        .results-header h2 {
+            color: #1a1a2e;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .results-header p {
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .controls-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3), 0 0 0 2px rgba(74, 144, 226, 0.1);
+            border: 2px solid rgba(74, 144, 226, 0.2);
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .controls-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: #1a1a2e;
+            white-space: nowrap;
+        }
+
+        .control-group select {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .control-group select:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        }
+
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .filter-tag {
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(74, 144, 226, 0.3);
+        }
+
+        .filter-tag .remove {
+            cursor: pointer;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.9);
+            transition: all 0.2s ease;
+            font-size: 1.2em;
+        }
+
+        .filter-tag .remove:hover {
+            color: #ff6b6b;
+            transform: scale(1.2);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            color: white;
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+            box-shadow: 0 3px 10px rgba(74, 144, 226, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #357abd 0%, #2a5f8f 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.4);
+        }
+
+        .reset-form-btn {
+            background: transparent;
+            color: #4a90e2;
+            border: 2px solid #4a90e2;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .reset-form-btn:hover {
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .controls-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .control-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .control-group label {
+                margin-bottom: 5px;
+            }
+        }
+
+        .recommendations {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .recommendations {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .recommendation-card {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            border: 2px solid rgba(74, 144, 226, 0.1);
+        }
+
+        .recommendation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3), 0 0 0 2px rgba(74, 144, 226, 0.3);
+            border-color: #4a90e2;
+        }
+
+        .recommendation-card.featured {
+            border: 3px solid #ff6b6b;
+            background: linear-gradient(135deg, #ffffff 0%, #fff5f5 100%);
+            box-shadow: 0 10px 35px rgba(255, 107, 107, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 1.3em;
+            color: #1a1a2e;
+            font-weight: 700;
+            flex: 1;
+        }
+
+        .match-score {
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9em;
+            margin-left: 10px;
+            box-shadow: 0 2px 8px rgba(74, 144, 226, 0.4);
+        }
+
+        .card-category {
+            display: inline-block;
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            margin-bottom: 10px;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(74, 144, 226, 0.3);
+        }
+
+        .card-description {
+            color: #495057;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .card-features {
+            list-style: none;
+            margin-bottom: 15px;
+        }
+
+        .card-features li {
+            color: #555;
+            padding: 5px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .card-features li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #ff6b6b;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .card-price {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #ff6b6b;
+            text-shadow: 0 1px 2px rgba(255, 107, 107, 0.2);
+        }
+
+        .card-action {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(255, 107, 107, 0.3);
+        }
+
+        .card-action:hover {
+            background: linear-gradient(135deg, #ff5252 0%, #e91e63 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.5);
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.75em;
+            font-weight: 700;
+            margin-left: 10px;
+            box-shadow: 0 2px 6px rgba(255, 107, 107, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+            font-size: 1.2em;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 b2w.tv Video Recommendation Engine</h1>
+            <p>Tell us what you need, and we'll find the perfect video solution for you</p>
+        </div>
+
+        <div class="search-section">
+            <form id="videoSearchForm">
+                <div class="form-group">
+                    <label for="videoType">Video Type / Category</label>
+                    <select id="videoType" required>
+                        <option value="">Select a category...</option>
+                        <option value="corporate">Corporate Video</option>
+                        <option value="commercial">Commercial/Advertisement</option>
+                        <option value="event">Event Coverage</option>
+                        <option value="product">Product Demo</option>
+                        <option value="training">Training/Educational</option>
+                        <option value="social">Social Media Content</option>
+                        <option value="documentary">Documentary</option>
+                        <option value="wedding">Wedding/Celebration</option>
+                        <option value="animation">Animation/Motion Graphics</option>
+                        <option value="live">Live Streaming</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="budget">Budget Range</label>
+                        <select id="budget" required>
+                            <option value="">Select budget...</option>
+                            <option value="low">Under $1,000</option>
+                            <option value="medium">$1,000 - $5,000</option>
+                            <option value="high">$5,000 - $15,000</option>
+                            <option value="premium">$15,000+</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duration">Video Duration</label>
+                        <select id="duration" required>
+                            <option value="">Select duration...</option>
+                            <option value="short">Under 1 minute</option>
+                            <option value="medium">1-5 minutes</option>
+                            <option value="long">5-15 minutes</option>
+                            <option value="extended">15+ minutes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="style">Video Style</label>
+                        <select id="style" required>
+                            <option value="">Select style...</option>
+                            <option value="cinematic">Cinematic</option>
+                            <option value="modern">Modern/Minimalist</option>
+                            <option value="vibrant">Vibrant/Energetic</option>
+                            <option value="professional">Professional/Corporate</option>
+                            <option value="creative">Creative/Artistic</option>
+                            <option value="minimal">Minimal/Simple</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="timeline">Timeline</label>
+                        <select id="timeline" required>
+                            <option value="">Select timeline...</option>
+                            <option value="urgent">Urgent (1-3 days)</option>
+                            <option value="fast">Fast (1 week)</option>
+                            <option value="standard">Standard (2-4 weeks)</option>
+                            <option value="flexible">Flexible (1+ months)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="requirements">Additional Requirements (Describe your video needs)</label>
+                    <textarea id="requirements" placeholder="E.g., Need drone footage, multiple locations, voiceover, subtitles, specific color grading, etc."></textarea>
+                </div>
+
+                <button type="submit" class="search-btn">🔍 Find My Perfect Video Solution</button>
+                <button type="button" class="reset-form-btn" onclick="resetForm()">🔄 Reset Form</button>
+            </form>
+        </div>
+
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Analyzing your requirements and finding the best matches...</p>
+        </div>
+
+        <div id="results" class="results-section">
+            <div class="results-header">
+                <h2>Recommended Video Solutions</h2>
+                <p id="resultsCount"></p>
+            </div>
+            
+            <div class="controls-section" id="controlsSection" style="display: none;">
+                <div class="controls-row">
+                    <div class="control-group">
+                        <label for="sortBy">Sort by:</label>
+                        <select id="sortBy">
+                            <option value="match">Match Score (High to Low)</option>
+                            <option value="match-low">Match Score (Low to High)</option>
+                            <option value="price-low">Price (Low to High)</option>
+                            <option value="price-high">Price (High to Low)</option>
+                            <option value="name">Name (A-Z)</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="filterCategory">Category:</label>
+                        <select id="filterCategory">
+                            <option value="">All Categories</option>
+                            <option value="corporate">Corporate</option>
+                            <option value="commercial">Commercial</option>
+                            <option value="event">Event</option>
+                            <option value="product">Product</option>
+                            <option value="training">Training</option>
+                            <option value="social">Social Media</option>
+                            <option value="documentary">Documentary</option>
+                            <option value="wedding">Wedding</option>
+                            <option value="animation">Animation</option>
+                            <option value="live">Live Streaming</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="filterPrice">Price Range:</label>
+                        <select id="filterPrice">
+                            <option value="">All Prices</option>
+                            <option value="low">Under $2,000</option>
+                            <option value="medium">$2,000 - $8,000</option>
+                            <option value="high">$8,000 - $15,000</option>
+                            <option value="premium">$15,000+</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="filterMatch">Min Match:</label>
+                        <select id="filterMatch">
+                            <option value="0">Any Match</option>
+                            <option value="50">50%+</option>
+                            <option value="60">60%+</option>
+                            <option value="70">70%+</option>
+                            <option value="80">80%+</option>
+                            <option value="90">90%+</option>
+                        </select>
+                    </div>
+                    <button class="btn-secondary" onclick="clearFilters()">Clear Filters</button>
+                </div>
+                <div class="filter-tags" id="filterTags"></div>
+            </div>
+            
+            <div class="recommendations" id="recommendations"></div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentRecommendations = [];
+        let activeFilters = {
+            category: '',
+            price: '',
+            match: 0
+        };
+
+        // Extract numeric price from price string
+        function extractPrice(priceString) {
+            const match = priceString.match(/\$([\d,]+)/);
+            if (match) {
+                return parseInt(match[1].replace(/,/g, ''));
+            }
+            return 0;
+        }
+
+        // Get price category from price string
+        function getPriceCategory(priceString) {
+            const price = extractPrice(priceString);
+            if (price < 2000) return 'low';
+            if (price < 8000) return 'medium';
+            if (price < 15000) return 'high';
+            return 'premium';
+        }
+
+        // Video service database
+        const videoServices = [
+            {
+                id: 1,
+                name: "Premium Corporate Package",
+                category: "corporate",
+                description: "Professional corporate video production with high-end cinematography, color grading, and post-production. Perfect for company presentations, brand stories, and executive communications.",
+                features: ["4K/8K Resolution", "Professional Color Grading", "Motion Graphics", "Voiceover Recording", "Multiple Revisions"],
+                price: "$8,000 - $15,000",
+                budget: ["high", "premium"],
+                duration: ["medium", "long", "extended"],
+                style: ["cinematic", "professional"],
+                timeline: ["standard", "flexible"],
+                matchKeywords: ["corporate", "professional", "brand", "company", "executive"]
+            },
+            {
+                id: 2,
+                name: "Quick Social Media Package",
+                category: "social",
+                description: "Fast-paced, engaging content designed for social media platforms. Optimized for Instagram, TikTok, YouTube Shorts, and Facebook.",
+                features: ["Vertical Format Options", "Trending Music", "Quick Cuts", "Captions/Subtitles", "Multiple Versions"],
+                price: "$500 - $2,000",
+                budget: ["low", "medium"],
+                duration: ["short"],
+                style: ["vibrant", "modern", "creative"],
+                timeline: ["urgent", "fast"],
+                matchKeywords: ["social", "instagram", "tiktok", "short", "viral", "trending"]
+            },
+            {
+                id: 3,
+                name: "Commercial Production Suite",
+                category: "commercial",
+                description: "Complete commercial video production with concept development, storyboarding, professional actors, and broadcast-quality output.",
+                features: ["Concept Development", "Storyboarding", "Professional Casting", "Broadcast Quality", "Multiple Deliverables"],
+                price: "$10,000 - $50,000",
+                budget: ["high", "premium"],
+                duration: ["short", "medium"],
+                style: ["cinematic", "vibrant", "creative"],
+                timeline: ["standard", "flexible"],
+                matchKeywords: ["commercial", "advertisement", "ad", "tv", "broadcast", "marketing"]
+            },
+            {
+                id: 4,
+                name: "Event Coverage Express",
+                category: "event",
+                description: "Comprehensive event documentation with multi-camera setup, live editing, and same-day highlights reel.",
+                features: ["Multi-Camera Setup", "Live Streaming", "Same-Day Highlights", "Photo Coverage", "Drone Footage"],
+                price: "$2,000 - $8,000",
+                budget: ["medium", "high"],
+                duration: ["medium", "long", "extended"],
+                style: ["modern", "vibrant"],
+                timeline: ["urgent", "fast", "standard"],
+                matchKeywords: ["event", "wedding", "conference", "party", "celebration", "live"]
+            },
+            {
+                id: 5,
+                name: "Product Demo Studio",
+                category: "product",
+                description: "Professional product showcase videos with 360° views, macro shots, and detailed feature highlights.",
+                features: ["360° Product Views", "Macro Photography", "White Background", "Product Animation", "E-commerce Ready"],
+                price: "$1,500 - $5,000",
+                budget: ["low", "medium", "high"],
+                duration: ["short", "medium"],
+                style: ["modern", "minimal", "professional"],
+                timeline: ["fast", "standard"],
+                matchKeywords: ["product", "demo", "showcase", "ecommerce", "unboxing", "review"]
+            },
+            {
+                id: 6,
+                name: "Training & Educational Series",
+                category: "training",
+                description: "Educational video series with screen recording, animations, and interactive elements for learning platforms.",
+                features: ["Screen Recording", "Interactive Elements", "Chapter Markers", "Subtitles", "Multiple Languages"],
+                price: "$3,000 - $12,000",
+                budget: ["medium", "high"],
+                duration: ["medium", "long", "extended"],
+                style: ["professional", "minimal"],
+                timeline: ["standard", "flexible"],
+                matchKeywords: ["training", "educational", "tutorial", "course", "learning", "how-to"]
+            },
+            {
+                id: 7,
+                name: "Documentary Production",
+                category: "documentary",
+                description: "In-depth documentary production with research, interviews, archival footage integration, and narrative storytelling.",
+                features: ["Research & Development", "Interview Production", "Archival Footage", "Narrative Structure", "Festival Submission"],
+                price: "$15,000 - $100,000",
+                budget: ["premium"],
+                duration: ["long", "extended"],
+                style: ["cinematic", "creative"],
+                timeline: ["flexible"],
+                matchKeywords: ["documentary", "story", "interview", "narrative", "film", "feature"]
+            },
+            {
+                id: 8,
+                name: "Wedding Cinematography",
+                category: "wedding",
+                description: "Beautiful wedding films capturing your special day with cinematic storytelling and emotional highlights.",
+                features: ["Full Day Coverage", "Cinematic Highlights", "Same-Day Edit", "Drone Footage", "Photo + Video"],
+                price: "$3,000 - $10,000",
+                budget: ["medium", "high"],
+                duration: ["medium", "long"],
+                style: ["cinematic", "creative"],
+                timeline: ["standard"],
+                matchKeywords: ["wedding", "marriage", "ceremony", "bride", "groom", "celebration"]
+            },
+            {
+                id: 9,
+                name: "Animation & Motion Graphics",
+                category: "animation",
+                description: "Custom animations, explainer videos, and motion graphics with 2D/3D capabilities and character animation.",
+                features: ["2D/3D Animation", "Character Design", "Motion Graphics", "Explainer Videos", "Brand Animation"],
+                price: "$2,000 - $20,000",
+                budget: ["medium", "high", "premium"],
+                duration: ["short", "medium"],
+                style: ["creative", "modern", "vibrant"],
+                timeline: ["standard", "flexible"],
+                matchKeywords: ["animation", "motion graphics", "explainer", "animated", "cartoon", "2d", "3d"]
+            },
+            {
+                id: 10,
+                name: "Live Streaming Production",
+                category: "live",
+                description: "Professional live streaming setup with multi-camera switching, graphics overlay, and real-time production.",
+                features: ["Multi-Camera Setup", "Live Graphics", "Streaming to Multiple Platforms", "Technical Support", "Recording"],
+                price: "$1,000 - $5,000",
+                budget: ["low", "medium", "high"],
+                duration: ["medium", "long", "extended"],
+                style: ["modern", "professional"],
+                timeline: ["urgent", "fast"],
+                matchKeywords: ["live", "streaming", "broadcast", "webinar", "online", "real-time"]
+            }
+        ];
+
+        // Recommendation engine
+        function calculateMatchScore(service, userInput) {
+            let score = 0;
+            const maxScore = 100;
+
+            // Category match (30 points)
+            if (service.category === userInput.videoType) {
+                score += 30;
+            }
+
+            // Budget match (20 points)
+            if (service.budget.includes(userInput.budget)) {
+                score += 20;
+            }
+
+            // Duration match (15 points)
+            if (service.duration.includes(userInput.duration)) {
+                score += 15;
+            }
+
+            // Style match (15 points)
+            if (service.style.includes(userInput.style)) {
+                score += 15;
+            }
+
+            // Timeline match (10 points)
+            if (service.timeline.includes(userInput.timeline)) {
+                score += 10;
+            }
+
+            // Keyword matching in requirements (10 points)
+            const requirements = userInput.requirements.toLowerCase();
+            const matchedKeywords = service.matchKeywords.filter(keyword => 
+                requirements.includes(keyword.toLowerCase())
+            );
+            score += Math.min(10, matchedKeywords.length * 2);
+
+            return Math.min(maxScore, score);
+        }
+
+        function getRecommendations(userInput) {
+            const scored = videoServices.map(service => ({
+                ...service,
+                score: calculateMatchScore(service, userInput)
+            }));
+
+            // Sort by score (highest first)
+            scored.sort((a, b) => b.score - a.score);
+
+            // Filter out services with very low scores (< 30)
+            return scored.filter(service => service.score >= 30);
+        }
+
+        function applyFiltersAndSort(recommendations) {
+            let filtered = [...recommendations];
+
+            // Apply category filter
+            if (activeFilters.category) {
+                filtered = filtered.filter(service => service.category === activeFilters.category);
+            }
+
+            // Apply price filter
+            if (activeFilters.price) {
+                filtered = filtered.filter(service => {
+                    const priceCat = getPriceCategory(service.price);
+                    return priceCat === activeFilters.price;
+                });
+            }
+
+            // Apply match score filter
+            if (activeFilters.match > 0) {
+                filtered = filtered.filter(service => Math.round(service.score) >= activeFilters.match);
+            }
+
+            // Apply sorting
+            const sortBy = document.getElementById('sortBy').value;
+            filtered.sort((a, b) => {
+                switch(sortBy) {
+                    case 'match':
+                        return b.score - a.score;
+                    case 'match-low':
+                        return a.score - b.score;
+                    case 'price-low':
+                        return extractPrice(a.price) - extractPrice(b.price);
+                    case 'price-high':
+                        return extractPrice(b.price) - extractPrice(a.price);
+                    case 'name':
+                        return a.name.localeCompare(b.name);
+                    default:
+                        return b.score - a.score;
+                }
+            });
+
+            return filtered;
+        }
+
+        function updateFilterTags() {
+            const tagsContainer = document.getElementById('filterTags');
+            tagsContainer.innerHTML = '';
+
+            if (activeFilters.category) {
+                const tag = document.createElement('div');
+                tag.className = 'filter-tag';
+                tag.innerHTML = `
+                    Category: ${activeFilters.category.charAt(0).toUpperCase() + activeFilters.category.slice(1)}
+                    <span class="remove" onclick="removeFilter('category')">×</span>
+                `;
+                tagsContainer.appendChild(tag);
+            }
+
+            if (activeFilters.price) {
+                const priceLabels = {
+                    'low': 'Under $2,000',
+                    'medium': '$2,000 - $8,000',
+                    'high': '$8,000 - $15,000',
+                    'premium': '$15,000+'
+                };
+                const tag = document.createElement('div');
+                tag.className = 'filter-tag';
+                tag.innerHTML = `
+                    Price: ${priceLabels[activeFilters.price]}
+                    <span class="remove" onclick="removeFilter('price')">×</span>
+                `;
+                tagsContainer.appendChild(tag);
+            }
+
+            if (activeFilters.match > 0) {
+                const tag = document.createElement('div');
+                tag.className = 'filter-tag';
+                tag.innerHTML = `
+                    Min Match: ${activeFilters.match}%+
+                    <span class="remove" onclick="removeFilter('match')">×</span>
+                `;
+                tagsContainer.appendChild(tag);
+            }
+        }
+
+        function removeFilter(filterType) {
+            activeFilters[filterType] = filterType === 'match' ? 0 : '';
+            document.getElementById(`filter${filterType.charAt(0).toUpperCase() + filterType.slice(1)}`).value = activeFilters[filterType];
+            renderRecommendations();
+        }
+
+        function clearFilters() {
+            activeFilters = { category: '', price: '', match: 0 };
+            document.getElementById('filterCategory').value = '';
+            document.getElementById('filterPrice').value = '';
+            document.getElementById('filterMatch').value = '0';
+            document.getElementById('sortBy').value = 'match';
+            renderRecommendations();
+        }
+
+        function renderRecommendations() {
+            const container = document.getElementById('recommendations');
+            const resultsCount = document.getElementById('resultsCount');
+            
+            const filtered = applyFiltersAndSort(currentRecommendations);
+            
+            container.innerHTML = '';
+            
+            if (filtered.length === 0) {
+                resultsCount.textContent = 'No matching services found. Please try adjusting your filters or requirements.';
+                return;
+            }
+
+            const totalCount = currentRecommendations.length;
+            const filteredCount = filtered.length;
+            resultsCount.textContent = `Showing ${filteredCount} of ${totalCount} matching video solution${totalCount > 1 ? 's' : ''}`;
+
+            filtered.forEach((service, index) => {
+                const card = document.createElement('div');
+                card.className = `recommendation-card ${index === 0 && service.score >= 80 ? 'featured' : ''}`;
+                
+                const matchPercentage = Math.round(service.score);
+                const matchColor = matchPercentage >= 80 ? '#4caf50' : matchPercentage >= 60 ? '#ff9800' : '#ff6b6b';
+
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-title">
+                            ${service.name}
+                            ${index === 0 && service.score >= 80 ? '<span class="badge">BEST MATCH</span>' : ''}
+                        </div>
+                        <div class="match-score" style="background: ${matchColor}">
+                            ${matchPercentage}% Match
+                        </div>
+                    </div>
+                    <div class="card-category">${service.category.charAt(0).toUpperCase() + service.category.slice(1)}</div>
+                    <div class="card-description">${service.description}</div>
+                    <ul class="card-features">
+                        ${service.features.map(feature => `<li>${feature}</li>`).join('')}
+                    </ul>
+                    <div class="card-footer">
+                        <div class="card-price">${service.price}</div>
+                        <button class="card-action" onclick="alert('Contact b2w.tv to get started with: ${service.name}')">
+                            Get Started
+                        </button>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            updateFilterTags();
+        }
+
+        function displayRecommendations(recommendations) {
+            currentRecommendations = recommendations;
+            document.getElementById('controlsSection').style.display = recommendations.length > 0 ? 'block' : 'none';
+            renderRecommendations();
+        }
+
+        function resetForm() {
+            document.getElementById('videoSearchForm').reset();
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('controlsSection').style.display = 'none';
+            currentRecommendations = [];
+            clearFilters();
+        }
+
+        // Form submission handler
+        document.getElementById('videoSearchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const userInput = {
+                videoType: document.getElementById('videoType').value,
+                budget: document.getElementById('budget').value,
+                duration: document.getElementById('duration').value,
+                style: document.getElementById('style').value,
+                timeline: document.getElementById('timeline').value,
+                requirements: document.getElementById('requirements').value
+            };
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').classList.remove('active');
+
+            // Simulate processing time
+            setTimeout(() => {
+                const recommendations = getRecommendations(userInput);
+                displayRecommendations(recommendations);
+                
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('results').classList.add('active');
+                
+                // Scroll to results
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 1500);
+        });
+
+        // Filter and sort event listeners
+        document.getElementById('sortBy').addEventListener('change', renderRecommendations);
+        document.getElementById('filterCategory').addEventListener('change', function() {
+            activeFilters.category = this.value;
+            renderRecommendations();
+        });
+        document.getElementById('filterPrice').addEventListener('change', function() {
+            activeFilters.price = this.value;
+            renderRecommendations();
+        });
+        document.getElementById('filterMatch').addEventListener('change', function() {
+            activeFilters.match = parseInt(this.value);
+            renderRecommendations();
+        });
+    </script>
+</body>
+</html>
+
